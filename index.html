@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2С35 «Коалиция-СВ» — Тактический Симулятор</title>
+<link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<div class="intro-overlay" id="introOverlay">
+  <h1>КОАЛИЦИЯ-СВ</h1>
+  <div class="sub">ТАКТИЧЕСКИЙ СИМУЛЯТОР</div>
+  <div class="intro-specs">
+    <div class="spec-head">★ ТТХ 2С35</div>
+    <div class="spec-line"><span>Калибр</span><span>152 мм</span></div>
+    <div class="spec-line"><span>Макс. дальность</span><span>70 км</span></div>
+    <div class="spec-line"><span>Начальная скорость</span><span>980 м/с</span></div>
+    <div class="spec-line"><span>Скорострельность</span><span>16 выстр/мин</span></div>
+    <div class="spec-head" style="margin-top:14px;">★ УСЛОВИЯ</div>
+    <div class="spec-line"><span>Ветер</span><span>2 м/с ← (влево)</span></div>
+    <div class="spec-line"><span>Влажность</span><span>70%</span></div>
+    <div class="spec-line"><span>Температура</span><span>+15°C</span></div>
+  </div>
+  <div class="intro-mission">
+    <strong>БОЕВАЯ ЗАДАЧА</strong><br>
+    Поразить 3 цели:<br>
+    Цель 1 — подвижная, 20 км, скорость 20 км/ч<br>
+    Цель 2 — неподвижная, 50 км<br>
+    Цель 3 — неподвижная, 30 км
+  </div>
+  <button class="btn btn-fire" onclick="startGame()" style="width:auto; padding:14px 50px; font-size:18px;">НАЧАТЬ ОПЕРАЦИЮ</button>
+</div>
+
+<div class="game-container">
+  <div class="top-bar">
+    <h1>★ 2С35 «Коалиция-СВ» ★</h1>
+    <div class="status-group">
+      <span class="badge">ОРУДИЕ: <span class="val">ОК</span></span>
+      <span class="badge">ЗАРЯДОВ: <span class="val" id="ammoCount">12</span></span>
+      <span class="badge">ВЫСТРЕЛОВ: <span class="val" id="shotsCount">0</span></span>
+    </div>
+  </div>
+
+  <div class="map-area">
+    <canvas id="mapCanvas"></canvas>
+    <div class="traj-overlay" id="trajOverlay">
+      <h4>БАЛЛИСТИКА</h4>
+      <div id="trajData"></div>
+    </div>
+    <div class="message-overlay" id="msgOverlay">
+      <h2 id="msgTitle"></h2>
+      <p id="msgText"></p>
+      <button class="btn btn-calc" id="msgBtn" onclick="dismissMessage()">ПРОДОЛЖИТЬ</button>
+    </div>
+    <div class="win-overlay" id="winOverlay">
+      <h1>ЗАДАЧА ВЫПОЛНЕНА!</h1>
+      <div class="stats" id="winStats"></div>
+      <button class="btn btn-fire" onclick="resetGame()" style="width:auto;padding:14px 50px;font-size:16px;">ПРОЙТИ ЗАНОВО</button>
+    </div>
+  </div>
+
+  <div class="side-panel">
+    <div class="panel-section">
+      <h3>Цели</h3>
+      <div class="target-list" id="targetList"></div>
+    </div>
+    <div class="panel-section">
+      <h3><span class="icon">🌤</span> Условия</h3>
+      <div class="env-row"><span>Ветер</span><span class="env-val">2 м/с ← влево</span></div>
+      <div class="env-row"><span>Влажность</span><span class="env-val">70%</span></div>
+      <div class="env-row"><span>Температура</span><span class="env-val">+15°C</span></div>
+      <div class="env-row"><span>Давление</span><span class="env-val">760 мм рт.ст.</span></div>
+    </div>
+    <div class="panel-section">
+      <h3><span class="icon">⚙️</span> Огневое решение</h3>
+      <div class="control-row"><label>Угол возвышения</label><span class="value" id="elevVal">45.0°</span></div>
+      <input type="range" id="elevSlider" min="15" max="72" step="0.1" value="45" oninput="updateControls()">
+      <div class="control-row"><label>Азимут коррекции</label><span class="value" id="azimVal">0.0°</span></div>
+      <input type="range" id="azimSlider" min="-10" max="10" step="0.05" value="0" oninput="updateControls()">
+      <div class="control-row"><label>Заряд (нач. скорость)</label><span class="value" id="chargeVal">980 м/с</span></div>
+      <input type="range" id="chargeSlider" min="600" max="980" step="5" value="980" oninput="updateControls()">
+      <button class="btn btn-calc" id="calcBtn" onclick="calculate()">РАСЧЁТ</button>
+      <button class="btn btn-fire" id="fireBtn" onclick="fire()" disabled>ОГОНЬ</button>
+    </div>
+    <div class="panel-section">
+      <h3><span class="icon">📊</span> Баллистика</h3>
+      <div class="ballistic-grid">
+        <div class="ballistic-cell"><div class="bc-label">Дальность</div><div class="bc-value" id="bcRange">—</div></div>
+        <div class="ballistic-cell"><div class="bc-label">Время полёта</div><div class="bc-value" id="bcTime">—</div></div>
+        <div class="ballistic-cell"><div class="bc-label">Макс. высота</div><div class="bc-value" id="bcApex">—</div></div>
+        <div class="ballistic-cell"><div class="bc-label">Снос ветром</div><div class="bc-value" id="bcDrift">—</div></div>
+      </div>
+    </div>
+    <div class="panel-section" style="margin-top:auto;">
+      <button class="btn btn-reset" onclick="resetGame()">СБРОС</button>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <span class="phase" id="phaseText">УКАЗАНИЕ ЦЕЛИ</span>
+    <span id="logText">Выберите цель для поражения</span>
+    <span class="score-display">ПОРАЖЕНО: <span id="hitScore">0</span>/3</span>
+  </div>
+</div>
+
+<script src="types.js"></script>
+<script src="helpers.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
